@@ -944,14 +944,14 @@ func runDBOpsOptionTests(t *testing.T, db *relica.DB, dialect, dsn string) {
 
 	// ── WithLogger with a recording Logger ───────────────────────────────
 
-	const secret = "S3cr3t-Arg-Value"
+	const argSentinel = "S3cr3t-Arg-Value"
 
 	t.Run("WithLogger_LevelsAndKeys", func(t *testing.T) {
 		rec := &opsRecLogger{}
 		ldb := open(t, relica.WithLogger(rec))
 
 		// Success → Info "query executed" with sql, duration_ms, rows; no args.
-		_, err := ldb.Insert("ops_item", map[string]any{"id": 50, "name": secret}).Execute()
+		_, err := ldb.Insert("ops_item", map[string]any{"id": 50, "name": argSentinel}).Execute()
 		require.NoError(t, err)
 		got := rec.take()
 		require.Len(t, got, 1)
@@ -962,18 +962,18 @@ func runDBOpsOptionTests(t *testing.T, db *relica.DB, dialect, dsn string) {
 		assert.Contains(t, got[0].kv["sql"], "ops_item")
 		assert.Contains(t, got[0].kv, "duration_ms")
 		assert.Equal(t, int64(1), got[0].kv["rows"])
-		assert.NotContains(t, fmt.Sprint(got[0].raw...), secret, "arguments are not logged")
+		assert.NotContains(t, fmt.Sprint(got[0].raw...), argSentinel, "arguments are not logged")
 
 		// No row → Warn "no rows".
 		var item opsItem
-		err = ldb.Select("id", "name").From("ops_item").Where(relica.Eq("name", secret+"-missing")).One(&item)
+		err = ldb.Select("id", "name").From("ops_item").Where(relica.Eq("name", argSentinel+"-missing")).One(&item)
 		require.ErrorIs(t, err, relica.ErrNotFound)
 		got = rec.take()
 		require.Len(t, got, 1)
 		assert.Equal(t, "WARN", got[0].level)
 		assert.Equal(t, "no rows", got[0].msg)
 		assert.Contains(t, got[0].kv["sql"], "ops_item")
-		assert.NotContains(t, fmt.Sprint(got[0].raw...), secret)
+		assert.NotContains(t, fmt.Sprint(got[0].raw...), argSentinel)
 
 		// Execution failure (NOT NULL) → Error "query failed" with the error.
 		_, err = ldb.Insert("ops_item", map[string]any{"id": 51}).Execute()
@@ -990,11 +990,11 @@ func runDBOpsOptionTests(t *testing.T, db *relica.DB, dialect, dsn string) {
 		// Select success → Info; nothing at Debug level ever.
 		var name string
 		require.NoError(t, ldb.Select("name").From("ops_item").Where(relica.Eq("id", 50)).Row(&name))
-		assert.Equal(t, secret, name)
+		assert.Equal(t, argSentinel, name)
 		got = rec.take()
 		require.Len(t, got, 1)
 		assert.Equal(t, "INFO", got[0].level)
-		assert.NotContains(t, fmt.Sprint(got[0].raw...), secret, "the WHERE argument is not logged")
+		assert.NotContains(t, fmt.Sprint(got[0].raw...), argSentinel, "the WHERE argument is not logged")
 
 		res, err := ldb.Delete("ops_item").Where(relica.Eq("id", 50)).Execute()
 		require.NoError(t, err)
@@ -1024,7 +1024,7 @@ func runDBOpsOptionTests(t *testing.T, db *relica.DB, dialect, dsn string) {
 		h := slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug})
 		ldb := open(t, relica.WithLogger(relica.NewSlogAdapter(slog.New(h))))
 
-		_, err := ldb.Insert("ops_item", map[string]any{"id": 52, "name": secret}).Execute()
+		_, err := ldb.Insert("ops_item", map[string]any{"id": 52, "name": argSentinel}).Execute()
 		require.NoError(t, err)
 		var item opsItem
 		err = ldb.Select("id", "name").From("ops_item").Where(relica.Eq("id", 999)).One(&item)
@@ -1042,7 +1042,7 @@ func runDBOpsOptionTests(t *testing.T, db *relica.DB, dialect, dsn string) {
 		assert.Contains(t, lines[1], "level=WARN", "SlogAdapter.Warn writes slog warnings")
 		assert.Contains(t, lines[1], `msg="no rows"`)
 		assert.Contains(t, lines[2], "level=INFO")
-		assert.NotContains(t, out, secret, "arguments are not logged")
+		assert.NotContains(t, out, argSentinel, "arguments are not logged")
 		assert.NotContains(t, out, "level=DEBUG", "WithLogger logs nothing at Debug")
 	})
 
