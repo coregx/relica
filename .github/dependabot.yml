@@ -1,0 +1,14 @@
+# Keeps GitHub Actions current, weekly and grouped. Workflows pin each action by commit SHA
+# with a `# vX.Y.Z` comment; Dependabot updates the SHA and the comment together.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: ["type: dependencies"]
+    commit-message:
+      prefix: ci
