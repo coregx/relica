@@ -13,10 +13,13 @@
 > **🤖 AI Agents**: Before generating code, read **[AGENTS.md](AGENTS.md)** for correct API patterns. Use `Model()` API for CRUD, `Expression API` for WHERE conditions. Avoid `map[string]interface{}`.
 >
 > **Agent skill**: [`skills/relica/`](skills/relica/SKILL.md) (Agent Skills format) — version-exact docs, an audit
-> script for a project's Relica code, the upgrade procedure. In Claude Code (v2.1.275+):
+> script for a project's Relica code, the upgrade procedure.
+> **Supported clients:** Claude Code (v2.1.275+) — installation tested on v2.1.347 (`claude plugin install
+> relica --marketplace coregx/relica`), manifests and skill validated in CI on v2.1.296:
 > `/plugin install relica --marketplace coregx/relica` (or `/plugin marketplace add coregx/relica`, then
-> `/plugin install relica@relica`; the shell form `claude plugin install` needs v2.1.292+). Other agents: read `<module Dir>/skills/relica/SKILL.md` at your version
-> (`go list -m -f '{{.Dir}}' github.com/coregx/relica`).
+> `/plugin install relica@relica`; the shell form `claude plugin install` needs v2.1.292+).
+> Other Agent Skills-compatible agents can read `<module Dir>/skills/relica/SKILL.md` at their version
+> (`go list -m -f '{{.Dir}}' github.com/coregx/relica`); not tested by the maintainers.
 
 ## ✨ Features
 
