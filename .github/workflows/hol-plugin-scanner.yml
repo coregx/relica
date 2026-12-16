@@ -1,4 +1,4 @@
-# HOL AI Plugin Scanner: scores this repository on every push and pull request.
+# HOL AI Plugin Scanner: scores this repository on pushes to main and pull requests.
 # - Read-only token, no secrets, checkout credentials are not persisted.
 # - Every action is pinned to a full commit SHA; the scanner wheel is verified
 #   against a committed SHA-256 and PyPI provenance before it runs.
@@ -7,6 +7,8 @@ name: HOL Plugin Scanner
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
